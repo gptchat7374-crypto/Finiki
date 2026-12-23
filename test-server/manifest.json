@@ -1,0 +1,18 @@
+{
+  "version": "1.0.1",
+  "minecraft": "1.20.1",
+  "loader": "forge",
+  "forge": "47.4.10",
+  "files": [
+    {
+      "path": "mods/finiki-example-mod.jar",
+      "url": "files/finiki-example-mod.jar",
+      "sha256": "f1b284f67f75805d9a60f29248a3029eae5231d06113d3d1e28fe91b78d0e389"
+    },
+    {
+      "path": "config/finiki-example.toml",
+      "url": "files/config-example.toml",
+      "sha256": "107318cf31b094d34b9607b023663ca34d8d3afbb3bcbb92fea17497963adada"
+    }
+  ]
+}

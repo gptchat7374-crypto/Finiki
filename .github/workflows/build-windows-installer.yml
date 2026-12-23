@@ -1,0 +1,94 @@
+\
+name: Build FINIKI Windows Installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "launcher-v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install WiX Toolset
+        shell: pwsh
+        run: |
+          choco install wixtoolset --yes --no-progress
+          $wixBin = "${env:ProgramFiles(x86)}\WiX Toolset v3.14\bin"
+          if (Test-Path $wixBin) {
+            Add-Content $env:GITHUB_PATH $wixBin
+          }
+          $wix = Get-Command candle.exe -ErrorAction SilentlyContinue
+          if (-not $wix) {
+            $candidate = Get-ChildItem "${env:ProgramFiles(x86)}\WiX Toolset*" -Directory |
+              ForEach-Object { Join-Path $_.FullName "bin" } |
+              Where-Object { Test-Path (Join-Path $_ "candle.exe") } |
+              Select-Object -First 1
+            if ($candidate) { Add-Content $env:GITHUB_PATH $candidate }
+          }
+
+      - name: Build application
+        shell: pwsh
+        run: |
+          gradle clean installDist
+          if ($LASTEXITCODE -ne 0) { throw "Gradle build failed" }
+
+      - name: Create Windows installer
+        shell: pwsh
+        run: |
+          $appDir = "build\install\finikiLAUNCHER\lib"
+          if (!(Test-Path $appDir)) {
+            throw "Gradle application directory not found: $appDir"
+          }
+
+          $mainJar = Get-ChildItem $appDir -Filter "*.jar" |
+            Where-Object { $_.Name -like "finikiLAUNCHER-*.jar" } |
+            Select-Object -First 1
+          if (-not $mainJar) {
+            Get-ChildItem $appDir | Format-Table Name, Length
+            throw "Main application JAR not found"
+          }
+
+          New-Item -ItemType Directory -Force -Path "build\installer" | Out-Null
+
+          jpackage `
+            --type exe `
+            --name "FINIKI Launcher" `
+            --app-version "1.0.0" `
+            --vendor "FINIKI" `
+            --description "FINIKI Minecraft client launcher and updater" `
+            --input $appDir `
+            --main-jar $mainJar.Name `
+            --main-class "ru.finiki.launcher.LauncherApp" `
+            --dest "build\installer" `
+            --win-menu `
+            --win-shortcut `
+            --win-dir-chooser `
+            --win-per-user-install `
+            --install-dir "FINIKI Launcher"
+
+          if ($LASTEXITCODE -ne 0) { throw "jpackage failed" }
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: FINIKI-Launcher-Windows-Installer
+          path: build/installer/*.exe
+          if-no-files-found: error
