@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$version = '1.0.1'
+$version = '1.0.2'
 $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $projectRoot
 
@@ -18,8 +18,9 @@ $mainJar = Get-ChildItem $appDir -Filter '*.jar' | Where-Object { $_.Name -like 
 if (!$mainJar) { throw 'Главный JAR лаунчера не найден.' }
 
 New-Item -ItemType Directory -Force -Path 'build\app-image' | Out-Null
-jpackage --type app-image --name 'FINIKI Launcher' --app-version $version --vendor 'FINIKI' --description 'Клиентский лаунчер FINIKI' --input $appDir --main-jar $mainJar.Name --main-class 'ru.finiki.launcher.LauncherApp' --dest 'build\app-image' --icon 'assets\finiki.ico'
+jpackage --type app-image --name 'FINIKI Launcher' --app-version $version --vendor 'FINIKI' --description 'Клиентский лаунчер FINIKI' --input $appDir --main-jar $mainJar.Name --main-class 'ru.finiki.launcher.LauncherBootstrap' --dest 'build\app-image' --icon 'assets\finiki.ico' --java-options '-Dfile.encoding=UTF-8'
 if ($LASTEXITCODE -ne 0) { throw 'jpackage app-image failed.' }
+Copy-Item 'tools\FINIKI-Launcher-Diagnostika.bat' 'build\app-image\FINIKI Launcher\FINIKI Launcher - Диагностика.bat' -Force
 
 $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue
 if ($iscc) {

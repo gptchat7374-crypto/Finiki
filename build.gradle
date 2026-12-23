@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'ru.finiki'
-version = '1.0.1'
+version = '1.0.2'
 
 repositories {
     mavenCentral()
@@ -26,7 +26,7 @@ javafx {
 }
 
 application {
-    mainClass = 'ru.finiki.launcher.LauncherApp'
+    mainClass = 'ru.finiki.launcher.LauncherBootstrap'
     applicationDefaultJvmArgs = ['-Dfile.encoding=UTF-8']
 }
 

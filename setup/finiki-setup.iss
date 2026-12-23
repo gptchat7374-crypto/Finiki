@@ -1,10 +1,11 @@
 #ifndef AppVersion
-  #define AppVersion "1.0.1"
+  #define AppVersion "1.0.2"
 #endif
 
 [Setup]
 AppId={{8F9D0C88-E0A1-4B9D-AF71-8C818D701A41}
 AppName=FINIKI Launcher
+AppMutex=FINIKI.Launcher.Instance
 AppVersion={#AppVersion}
 AppVerName=FINIKI Launcher {#AppVersion}
 AppPublisher=FINIKI
@@ -42,7 +43,7 @@ Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 WelcomeLabel1=Установка FINIKI Launcher
 WelcomeLabel2=Мастер установит лаунчер FINIKI на этот компьютер.%n%nВы сможете выбрать папку установки и нужные ярлыки.
 FinishedHeadingLabel=Установка FINIKI Launcher завершена
-FinishedLabel=Лаунчер FINIKI установлен и готов к первому запуску.
+FinishedLabel=Лаунчер FINIKI установлен. Можно открыть его сразу или завершить мастер установки.
 
 [Tasks]
 Name: "startmenuicon"; Description: "Создать ярлык в меню «Пуск»"; GroupDescription: "Ярлыки:"; Flags: checkedonce
