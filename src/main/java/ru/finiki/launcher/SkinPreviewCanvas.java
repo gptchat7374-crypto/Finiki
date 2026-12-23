@@ -6,10 +6,16 @@ import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 
 public final class SkinPreviewCanvas extends Canvas {
+    private static final double BASE_WIDTH = 280;
+    private static final double BASE_HEIGHT = 390;
     private Image skin;
 
     public SkinPreviewCanvas() {
-        super(280, 390);
+        this(BASE_WIDTH, BASE_HEIGHT);
+    }
+
+    public SkinPreviewCanvas(double width, double height) {
+        super(width, height);
         redraw();
     }
 
@@ -21,17 +27,23 @@ public final class SkinPreviewCanvas extends Canvas {
     private void redraw() {
         GraphicsContext graphics = getGraphicsContext2D();
         graphics.setImageSmoothing(false);
-        graphics.setFill(Color.web("#0b120d"));
+        graphics.setFill(Color.web("#17191d"));
         graphics.fillRoundRect(0, 0, getWidth(), getHeight(), 18, 18);
-        graphics.setStroke(Color.web("#344a35"));
+        graphics.setStroke(Color.web("#343941"));
         graphics.setLineWidth(1.2);
         graphics.strokeRoundRect(0.6, 0.6, getWidth() - 1.2, getHeight() - 1.2, 18, 18);
 
+        graphics.save();
+        graphics.scale(getWidth() / BASE_WIDTH, getHeight() / BASE_HEIGHT);
         if (skin == null || skin.getWidth() != 64 || (skin.getHeight() != 64 && skin.getHeight() != 32)) {
             drawPlaceholder(graphics);
-            return;
+        } else {
+            drawSkin(graphics);
         }
+        graphics.restore();
+    }
 
+    private void drawSkin(GraphicsContext graphics) {
         boolean modern = skin.getHeight() == 64;
         drawPart(graphics, 8, 8, 8, 8, 92, 18, 96, 96);
         if (modern) drawPart(graphics, 40, 8, 8, 8, 92, 18, 96, 96);

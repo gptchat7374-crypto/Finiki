@@ -2,7 +2,7 @@
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
-echo FINIKI Launcher 1.0.2 - диагностика запуска
+echo FINIKI Launcher 1.0.3 - диагностика запуска
 echo --------------------------------------------
 if not exist "runtime\bin\java.exe" (
   echo ОШИБКА: встроенная Java runtime не найдена в папке runtime.
