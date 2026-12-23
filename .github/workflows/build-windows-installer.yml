@@ -1,4 +1,4 @@
-﻿name: Build FINIKI Windows Installer
+name: Build FINIKI Windows Installer
 
 on:
   workflow_dispatch:
@@ -14,55 +14,66 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "8.10.2"
 
-      - name: Install WiX Toolset
+      - name: Install Inno Setup
         shell: pwsh
         run: |
-          choco install wixtoolset --yes --no-progress
-          $wixRoot = "${env:ProgramFiles(x86)}\WiX Toolset v3.14\bin"
-          if (!(Test-Path $wixRoot)) {
-            $wixRoot = Get-ChildItem "${env:ProgramFiles(x86)}\WiX Toolset*" -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName "bin" } | Where-Object { Test-Path (Join-Path $_ "candle.exe") } | Select-Object -First 1
+          choco install innosetup --yes --no-progress
+          $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+          if (-not $iscc) {
+            $candidate = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+            if (!(Test-Path $candidate)) {
+              throw "Компилятор Inno Setup не найден: $candidate"
+            }
+            Add-Content $env:GITHUB_PATH (Split-Path $candidate)
           }
-          if (!$wixRoot) { throw "WiX Toolset не найден." }
-          $env:PATH = "$wixRoot;$env:PATH"
-          Add-Content $env:GITHUB_PATH $wixRoot
-          if (!(Get-Command candle.exe -ErrorAction SilentlyContinue)) { throw "candle.exe не найден." }
 
-      - name: Build application
+      - name: Build application distribution
         shell: pwsh
         run: |
           gradle clean installDist
           if ($LASTEXITCODE -ne 0) { throw "Gradle build failed" }
 
-      - name: Create Windows installer
+      - name: Create self-contained Windows application
         shell: pwsh
         run: |
           $appDir = "build\install\finikiLAUNCHER\lib"
           if (!(Test-Path $appDir)) { throw "Gradle application directory not found: $appDir" }
           $mainJar = Get-ChildItem $appDir -Filter "*.jar" | Where-Object { $_.Name -like "finikiLAUNCHER-*.jar" } | Select-Object -First 1
           if (!$mainJar) { throw "Main application JAR not found" }
-          New-Item -ItemType Directory -Force -Path "build\installer" | Out-Null
-          jpackage --type exe --name "FINIKI Launcher" --app-version "1.0.0" --vendor "FINIKI" --description "FINIKI Minecraft client launcher and updater" --input $appDir --main-jar $mainJar.Name --main-class "ru.finiki.launcher.LauncherApp" --dest "build\installer" --win-menu --win-shortcut --win-dir-chooser --win-per-user-install --install-dir "FINIKI Launcher"
-          if ($LASTEXITCODE -ne 0) { throw "jpackage failed" }
+          New-Item -ItemType Directory -Force -Path "build\app-image" | Out-Null
+          jpackage --type app-image --name "FINIKI Launcher" --app-version "1.0.1" --vendor "FINIKI" --description "Клиентский лаунчер FINIKI" --input $appDir --main-jar $mainJar.Name --main-class "ru.finiki.launcher.LauncherApp" --dest "build\app-image" --icon "assets\finiki.ico"
+          if ($LASTEXITCODE -ne 0) { throw "jpackage app-image failed" }
+
+      - name: Compile Russian installer
+        shell: pwsh
+        run: |
+          $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+          if ($iscc) { $compiler = $iscc.Source }
+          else { $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          if (!(Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
+          & $compiler "/DAppVersion=1.0.1" "setup\finiki-setup.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
+          $installer = "build\installer-output\FINIKI-Launcher-1.0.1-Setup.exe"
+          if (!(Test-Path $installer)) { throw "Installer was not created: $installer" }
 
       - name: Upload installer
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: FINIKI-Launcher-Windows-Installer
-          path: build/installer/*.exe
+          name: FINIKI-Launcher-1.0.1-Setup
+          path: build/installer-output/FINIKI-Launcher-1.0.1-Setup.exe
           if-no-files-found: error

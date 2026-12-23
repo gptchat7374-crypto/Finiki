@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'ru.finiki'
-version = '1.0.0'
+version = '1.0.1'
 
 repositories {
     mavenCentral()
@@ -22,11 +22,12 @@ java {
 
 javafx {
     version = '21.0.6'
-    modules = [ 'javafx.controls' ]
+    modules = ['javafx.controls']
 }
 
 application {
     mainClass = 'ru.finiki.launcher.LauncherApp'
+    applicationDefaultJvmArgs = ['-Dfile.encoding=UTF-8']
 }
 
 tasks.withType(JavaCompile).configureEach {
