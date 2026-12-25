@@ -1,0 +1,14 @@
+{
+  "achievements": [
+    {
+      "title": "Печать личности",
+      "summary": "Игровой профиль заполнен.",
+      "unlocked": false
+    },
+    {
+      "title": "Первый поход",
+      "summary": "Первый запуск Minecraft через FINIKI Launcher.",
+      "unlocked": false
+    }
+  ]
+}

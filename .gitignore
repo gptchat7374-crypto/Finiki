@@ -3,3 +3,10 @@ build/
 .idea/
 *.iml
 *.log
+finiki-private.key
+*.private.key
+*.p12
+*.pfx
+*.pem
+*.key
+secrets/
