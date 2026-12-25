@@ -1,8 +1,8 @@
-# FINIKI Launcher 1.0.4
+# FINIKI Launcher 1.0.5
 
 Расширенный Windows-лаунчер-прототип для проекта FINIKI: Minecraft Java 1.20.1, Forge 47.x, Java 17. Интерфейс и установщик — на русском языке, оформление — тёмно-зелёное с золотыми акцентами FINIKI.
 
-## Что входит в 1.0.4
+## Что входит в 1.0.5
 
 ### Игровой интерфейс
 - Главная страница с профилем сборки, последним запуском, кнопкой запуска и проверкой доступности Minecraft-сервера.
@@ -76,10 +76,10 @@ Java 17 включена в Windows app-image, отдельная Java для з
 Результат:
 
 ```text
-build\installer-output\FINIKI-Launcher-1.0.4-Setup.exe
+build\installer-output\FINIKI-Launcher-1.0.5-Setup.exe
 ```
 
-GitHub Actions автоматически собирает установщик при push в `main`. Артефакт называется `FINIKI-Launcher-1.0.4-Setup`.
+GitHub Actions автоматически собирает установщик при push в `main`. Артефакт называется `FINIKI-Launcher-1.0.5-Setup`.
 
 Русский мастер Inno Setup поддерживает выбор каталога, отдельные ярлыки в меню «Пуск» и на рабочем столе и запуск лаунчера после установки.
 
@@ -120,7 +120,7 @@ java -cp "$lib\*" ru.finiki.launcher.ManifestSigner generate C:\FINIKI-Keys\fini
 
 ```json
 {
-  "version": "1.0.4",
+  "version": "1.0.5",
   "minecraft": "1.20.1",
   "loader": "forge",
   "forge": "47.4.10",

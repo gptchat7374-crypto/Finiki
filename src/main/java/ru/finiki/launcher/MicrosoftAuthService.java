@@ -47,7 +47,7 @@ public final class MicrosoftAuthService {
         JsonObject token = null;
 
         while (System.nanoTime() < expiresAt) {
-            Thread.sleep(Duration.ofSeconds(interval));
+            Thread.sleep(Duration.ofSeconds(interval).toMillis());
             JsonObject response = postForm(
                     "https://login.microsoftonline.com/" + TENANT + "/oauth2/v2.0/token",
                     "grant_type=" + encode("urn:ietf:params:oauth:grant-type:device_code")

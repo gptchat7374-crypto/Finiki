@@ -56,7 +56,7 @@ jobs:
           $mainJar = Get-ChildItem $appDir -Filter "*.jar" | Where-Object { $_.Name -like "finikiLAUNCHER-*.jar" } | Select-Object -First 1
           if (!$mainJar) { throw "Main application JAR not found" }
           New-Item -ItemType Directory -Force -Path "build\app-image" | Out-Null
-          jpackage --type app-image --name "FINIKI Launcher" --app-version "1.0.4" --vendor "FINIKI" --description "Клиентский лаунчер FINIKI" --input $appDir --main-jar $mainJar.Name --main-class "ru.finiki.launcher.LauncherBootstrap" --dest "build\app-image" --icon "assets\finiki.ico" --add-modules java.desktop,java.net.http,jdk.crypto.ec --java-options "-Dfile.encoding=UTF-8"
+          jpackage --type app-image --name "FINIKI Launcher" --app-version "1.0.5" --vendor "FINIKI" --description "Клиентский лаунчер FINIKI" --input $appDir --main-jar $mainJar.Name --main-class "ru.finiki.launcher.LauncherBootstrap" --dest "build\app-image" --icon "assets\finiki.ico" --add-modules java.desktop,java.net.http,jdk.crypto.ec --java-options "-Dfile.encoding=UTF-8"
           if ($LASTEXITCODE -ne 0) { throw "jpackage app-image failed" }
           Copy-Item "tools\FINIKI-Launcher-Diagnostika.bat" "build\app-image\FINIKI Launcher\FINIKI Launcher - Диагностика.bat" -Force
 
@@ -67,14 +67,14 @@ jobs:
           if ($iscc) { $compiler = $iscc.Source }
           else { $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
           if (!(Test-Path $compiler)) { throw "Inno Setup compiler not found: $compiler" }
-          & $compiler "/DAppVersion=1.0.4" "setup\finiki-setup.iss"
+          & $compiler "/DAppVersion=1.0.5" "setup\finiki-setup.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
-          $installer = "build\installer-output\FINIKI-Launcher-1.0.4-Setup.exe"
+          $installer = "build\installer-output\FINIKI-Launcher-1.0.5-Setup.exe"
           if (!(Test-Path $installer)) { throw "Installer was not created: $installer" }
 
       - name: Upload installer
         uses: actions/upload-artifact@v7
         with:
-          name: FINIKI-Launcher-1.0.4-Setup
-          path: build/installer-output/FINIKI-Launcher-1.0.4-Setup.exe
+          name: FINIKI-Launcher-1.0.5-Setup
+          path: build/installer-output/FINIKI-Launcher-1.0.5-Setup.exe
           if-no-files-found: error

@@ -194,7 +194,7 @@ public final class ForgeClientService {
         placeholders.put("${classpath}", classpathText);
         placeholders.put("${classpath_separator}", System.getProperty("path.separator"));
         placeholders.put("${launcher_name}", "FINIKI Launcher");
-        placeholders.put("${launcher_version}", "1.0.4");
+        placeholders.put("${launcher_version}", "1.0.5");
         String selectedResolution = resolution == null ? "Автоматически" : resolution;
         String[] resolutionParts = selectedResolution.replace(" ", "").split("×");
         placeholders.put("${resolution_width}", resolutionParts.length == 2 ? resolutionParts[0] : "854");

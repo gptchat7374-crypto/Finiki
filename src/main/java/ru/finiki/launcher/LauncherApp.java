@@ -47,7 +47,7 @@ public final class LauncherApp extends Application {
     private static final Path LOG_FILE = DATA_DIRECTORY.resolve("launcher.log");
     private static final String VERSION_LABEL = "Minecraft 1.20.1 • Forge";
     private static final String MINECRAFT_VERSION_LABEL = "1.20.1";
-    private static final String APP_VERSION = "1.0.4";
+    private static final String APP_VERSION = "1.0.5";
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private LauncherConfig config;
